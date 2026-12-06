@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StitchForge — On-Premise Embroidery Digitizer</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f7cff'/><text x='16' y='23' font-size='20' font-family='sans-serif' font-weight='bold' fill='white' text-anchor='middle'>S</text></svg>" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">S</span>
+      <div>
+        <h1>StitchForge</h1>
+        <p>Image → machine embroidery files, on your own machine</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="chip chip-ok" id="localBadge" title="The server binds to 127.0.0.1 only. Nothing is uploaded anywhere.">● 100% local</span>
+      <span class="chip" id="aiBadge">AI engine: checking…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ============ controls ============ -->
+    <section class="panel controls">
+      <div class="step">
+        <div class="step-head"><span class="step-no">1</span><h2>Upload image</h2></div>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+          <input type="file" id="fileInput" accept="image/*" hidden />
+          <div class="dropzone-empty" id="dropzoneEmpty">
+            <div class="dz-icon">⬒</div>
+            <p><strong>Drop an image here</strong> or click to browse</p>
+            <p class="muted">PNG, JPG, WebP, GIF, BMP, TIFF, SVG · max 25 MB</p>
+          </div>
+          <div class="dropzone-file" id="dropzoneFile" hidden>
+            <img id="thumb" alt="Uploaded design" />
+            <div class="file-meta">
+              <div id="fileName" class="file-name"></div>
+              <div id="fileDims" class="muted"></div>
+              <button type="button" class="btn btn-ghost" id="changeBtn">Change image</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-no">2</span><h2>Design size</h2></div>
+        <div class="size-row">
+          <label class="field">
+            <span>Width</span>
+            <div class="input-unit">
+              <input type="number" id="widthInput" min="0.5" step="0.5" value="100" />
+              <select id="unitSelect" aria-label="Unit">
+                <option value="mm">mm</option>
+                <option value="cm">cm</option>
+                <option value="in">inch</option>
+              </select>
+            </div>
+          </label>
+          <button type="button" id="lockBtn" class="lock-btn locked" title="Aspect ratio lock">🔗</button>
+          <label class="field">
+            <span>Height</span>
+            <div class="input-unit">
+              <input type="number" id="heightInput" min="0.5" step="0.5" value="100" />
+              <select id="unitSelect2" aria-label="Unit" disabled>
+                <option value="mm">mm</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <p class="muted hint" id="sizeHint">Set both dimensions, or keep the ratio locked to scale proportionally.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="step-no">3</span><h2>Threads &amp; stitching</h2></div>
+        <div class="grid2">
+          <label class="field">
+            <span>Thread colors <output id="colorsOut">6</output></span>
+            <input type="range" id="colorsRange" min="2" max="16" value="6" />
+          </label>
+          <div class="field">
+            <span>Stitch density</span>
+            <div class="segmented" id="densitySeg">
+              <button type="button" data-v="fine">Fine</button>
+              <button type="button" data-v="standard" class="active">Standard</button>
+              <button type="button" data-v="rapid">Rapid</button>
+            </div>
+          </div>
+          <label class="field">
+            <span>Background</span>
+            <select id="bgSelect">
+              <option value="none">Keep background</option>
+              <option value="auto">Remove background (auto)</option>
+            </select>
+          </label>
+          <div class="field">
+            <span>&nbsp;</span>
+            <label class="check"><input type="checkbox" id="underlayCheck" checked /> Underlay stitches</label>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Advanced settings</summary>
+          <div class="grid2">
+            <label class="check"><input type="checkbox" id="outlineCheck" /> Edge outline stitch</label>
+            <label class="field">
+              <span>Outline width <output id="outlineOut">1.0 mm</output></span>
+              <input type="range" id="outlineRange" min="0.3" max="3" step="0.1" value="1" />
+            </label>
+            <label class="field">
+              <span>Pull compensation <output id="pullOut">0.0 mm</output></span>
+              <input type="range" id="pullRange" min="0" max="0.6" step="0.05" value="0" />
+            </label>
+            <label class="field">
+              <span>Tie-in / tie-off <output id="tieOut">2</output></span>
+              <input type="range" id="tieRange" min="0" max="4" step="1" value="2" />
+            </label>
+            <label class="field">
+              <span>Smallest detail <output id="detailOut">0.30 mm</output></span>
+              <input type="range" id="detailRange" min="0.05" max="1" step="0.05" value="0.3" />
+            </label>
+            <label class="field">
+              <span>Background tolerance <output id="tolOut">60</output></span>
+              <input type="range" id="tolRange" min="5" max="200" step="5" value="60" />
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-big" id="digitizeBtn" disabled>
+        <span class="btn-label">Digitize design</span>
+      </button>
+      <div class="progress" id="progress" hidden><div class="bar"></div></div>
+    </section>
+
+    <!-- ============ results ============ -->
+    <section class="panel results">
+      <div class="tabs" id="previewTabs" hidden>
+        <button type="button" data-tab="stitches" class="active">Stitch preview</button>
+        <button type="button" data-tab="art">Vector artwork</button>
+        <button type="button" data-tab="compare">Compare</button>
+      </div>
+
+      <div class="previews" id="previews">
+        <div class="placeholder" id="placeholder">
+          <p>Your design preview will appear here.</p>
+          <p class="muted">Upload an image, set the size, then digitize.</p>
+        </div>
+        <div class="pane" id="paneArt" hidden><div class="pane-body" id="artPane"></div></div>
+        <div class="pane" id="paneStitch" hidden><div class="pane-body" id="stitchPane"></div></div>
+        <div class="pane" id="paneOrig" hidden><div class="pane-body"><img id="origImg" alt="Original image" /></div></div>
+      </div>
+
+      <div class="stats" id="stats" hidden>
+        <div class="stat-cards">
+          <div class="stat"><span class="stat-v" id="stSize">—</span><span class="stat-k">Sewn size (mm)</span></div>
+          <div class="stat"><span class="stat-v" id="stStitches">—</span><span class="stat-k">Stitches</span></div>
+          <div class="stat"><span class="stat-v" id="stColors">—</span><span class="stat-k">Threads</span></div>
+          <div class="stat"><span class="stat-v" id="stChanges">—</span><span class="stat-k">Color changes</span></div>
+          <div class="stat"><span class="stat-v" id="stTime">—</span><span class="stat-k">Digitized in</span></div>
+        </div>
+        <div class="threads" id="threadList"></div>
+        <ul class="notes" id="notes"></ul>
+        <div class="apply-size-row">
+          <button type="button" class="btn btn-ghost" id="applySizeBtn" hidden>Apply sewn size to inputs</button>
+        </div>
+      </div>
+
+      <div class="export" id="export" hidden>
+        <div class="export-head">
+          <h2>Export for your machine</h2>
+          <button type="button" class="btn btn-primary" id="zipBtn">Download all formats (.zip)</button>
+        </div>
+        <div class="format-grid" id="formatGrid"></div>
+        <p class="muted">Each file contains the same design in that machine format. Previews (SVG, PNG) and a thread list are included in the ZIP.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <footer class="foot">
+    <span>StitchForge v1.0 · on-premise AI digitizer · server on <code id="hostLabel">127.0.0.1</code></span>
+    <span class="muted">Auto-digitizing: color clustering + contour tracing + tatami/satin stitch planning. Nothing leaves this computer.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

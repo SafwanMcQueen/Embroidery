@@ -1,0 +1,30 @@
+{
+  "name": "stitchforge",
+  "version": "1.0.0",
+  "description": "On-premise AI embroidery digitizer: image to machine embroidery formats",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test \"test/*.test.mjs\"",
+    "build:setup": "powershell -ExecutionPolicy Bypass -File build\\build.ps1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@guillaumemmm/tsembroidery": "^2.6.3",
+    "@huggingface/transformers": "^4.3.1",
+    "adm-zip": "^0.6.1",
+    "express": "^5.2.1",
+    "happy-dom": "^20.14.5",
+    "multer": "^2.4.0",
+    "ricuci": "^0.4.0",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "7zip-bin": "^5.2.0"
+  }
+}
